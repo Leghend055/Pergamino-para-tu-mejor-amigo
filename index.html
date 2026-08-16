@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Un mensaje del reino</title>
+
+  <!-- Tipografía medieval -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --madera-oscura: #160c07;
+      --madera: #2b160b;
+      --madera-clara: #4a2813;
+      --pergamino: #e8c987;
+      --pergamino-claro: #f4dfa5;
+      --tinta: #35200e;
+      --cera: #781719;
+      --cera-clara: #a72a2d;
+      --hierro: #292929;
+      --dorado: #c99a42;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      font-family: "MedievalSharp", cursive;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(119, 69, 32, .35), transparent 45%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255,255,255,.025) 0px,
+          rgba(255,255,255,.025) 2px,
+          transparent 2px,
+          transparent 35px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(0,0,0,.15) 0px,
+          rgba(0,0,0,.15) 3px,
+          transparent 3px,
+          transparent 70px
+        ),
+        linear-gradient(135deg, #0e0704, #3a1d0d 45%, #140904);
+      color: var(--tinta);
+    }
+
+    /* Vetas de madera */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .35;
+      background:
+        repeating-radial-gradient(
+          ellipse at 20% 50%,
+          transparent 0,
+          transparent 22px,
+          rgba(0,0,0,.3) 23px,
+          transparent 26px
+        );
+      mix-blend-mode: multiply;
+    }
+
+    .escena {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 18px;
+      perspective: 1200px;
+    }
+
+    .contenedor-pergamino {
+      width: min(620px, 94vw);
+      position: relative;
+      filter: drop-shadow(0 30px 25px rgba(0,0,0,.65));
+    }
+
+    /* Pergamino */
+    .pergamino {
+      position: relative;
+      width: 100%;
+      min-height: 330px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,.35), transparent 25%),
+        radial-gradient(circle at 80% 70%, rgba(110,63,20,.18), transparent 30%),
+        linear-gradient(90deg, #c9a45e, var(--pergamino-claro) 10%, var(--pergamino) 50%, #d2ae68 90%, #b88e4d);
+      border-radius: 8px 8px 14px 14px;
+      box-shadow:
+        inset 0 0 25px rgba(91,54,13,.5),
+        inset 0 -8px 15px rgba(72,38,8,.3);
+      overflow: hidden;
+      transform-origin: top center;
+      transition: min-height .8s ease, transform .8s ease;
+    }
+
+    /* Bordes enrollados */
+    .pergamino::before,
+    .pergamino::after {
+      content: "";
+      position: absolute;
+      left: -8px;
+      right: -8px;
+      height: 28px;
+      border-radius: 50%;
+      background:
+        linear-gradient(
+          to bottom,
+          #a97c3c,
+          #e0bb72 35%,
+          #b18748 70%,
+          #795321
+        );
+      box-shadow:
+        0 5px 7px rgba(0,0,0,.35),
+        inset 0 3px 4px rgba(255,255,255,.25);
+      z-index: 4;
+    }
+
+    .pergamino::before {
+      top: -12px;
+    }
+
+    .pergamino::after {
+      bottom: -12px;
+    }
+
+    /* Estado cerrado */
+    .pergamino.cerrado {
+      height: 170px;
+      min-height: 170px;
+      transform: rotateX(0deg);
+    }
+
+    .pergamino.abierto {
+      min-height: 550px;
+      transform: rotateX(0deg);
+    }
+
+    .portada {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: opacity .5s ease, transform .7s ease;
+    }
+
+    .portada.oculta {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-35px);
+    }
+
+    .titulo-sello {
+      color: #57350f;
+      font-size: clamp(1.5rem, 5vw, 2.2rem);
+      text-shadow: 1px 1px rgba(255,255,255,.3);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    /* Sello de cera */
+    .sello {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 30%, #c74647, var(--cera) 55%, #4c0d0e);
+      box-shadow:
+        0 7px 10px rgba(0,0,0,.5),
+        inset 4px 5px 8px rgba(255,255,255,.15),
+        inset -5px -7px 10px rgba(0,0,0,.3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #e6a5a0;
+      font-size: 2.2rem;
+      transform: rotate(-7deg);
+      animation: pulso 2.2s infinite ease-in-out;
+    }
+
+    .sello::after {
+      content: "⚜";
+      filter: drop-shadow(1px 1px 1px #500);
+    }
+
+    @keyframes pulso {
+      0%, 100% {
+        transform: rotate(-7deg) scale(1);
+      }
+      50% {
+        transform: rotate(-7deg) scale(1.04);
+      }
+    }
+
+    .instruccion {
+      margin-top: 16px;
+      font-size: .95rem;
+      color: #5c3a18;
+      opacity: .85;
+    }
+
+    /* Contenido */
+    .contenido {
+      padding: 65px 55px 55px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(-30px);
+      transition:
+        opacity .8s ease .55s,
+        transform .8s ease .55s;
+      pointer-events: none;
+    }
+
+    .abierto .contenido {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .contenido h1 {
+      font-family: "UnifrakturCook", "MedievalSharp", cursive;
+      font-size: clamp(2.3rem, 7vw, 4rem);
+      color: #4d2b0d;
+      margin-bottom: 20px;
+      text-shadow: 1px 2px rgba(255,255,255,.25);
+    }
+
+    .ornamento {
+      color: #835817;
+      font-size: 1.8rem;
+      margin: 8px 0 20px;
+    }
+
+    .contenido p {
+      font-size: clamp(1rem, 2.7vw, 1.25rem);
+      line-height: 1.8;
+      margin: 0 auto 18px;
+      max-width: 500px;
+    }
+
+    .firma {
+      margin-top: 25px;
+      font-size: 1.15rem;
+      font-style: italic;
+    }
+
+    /* Botón */
+    .boton {
+      margin-top: 30px;
+      border: 3px solid #171717;
+      border-radius: 6px;
+      padding: 13px 26px;
+      font-family: "MedievalSharp", cursive;
+      font-size: 1rem;
+      color: #ddd;
+      cursor: pointer;
+      background:
+        linear-gradient(#555, #252525 50%, #111);
+      box-shadow:
+        0 5px 0 #080808,
+        0 8px 12px rgba(0,0,0,.4),
+        inset 0 1px 2px rgba(255,255,255,.3);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+    .boton:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 7px 0 #080808,
+        0 10px 15px rgba(0,0,0,.45);
+    }
+
+    .boton:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 2px 0 #080808,
+        0 4px 8px rgba(0,0,0,.4);
+    }
+
+    /* Pequeñas partículas */
+    .particula {
+      position: fixed;
+      pointer-events: none;
+      width: 4px;
+      height: 4px;
+      background: #d9b56c;
+      border-radius: 50%;
+      opacity: 0;
+      animation: flotar 5s linear forwards;
+    }
+
+    @keyframes flotar {
+      0% {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      20% {
+        opacity: .7;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-150px);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .escena {
+        padding: 20px 12px;
+      }
+
+      .pergamino.abierto {
+        min-height: 620px;
+      }
+
+      .contenido {
+        padding: 60px 25px 45px;
+      }
+
+      .sello {
+        width: 76px;
+        height: 76px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="escena">
+
+    <div class="contenedor-pergamino">
+
+      <section id="pergamino" class="pergamino cerrado">
+
+        <!-- Portada -->
+        <div id="portada" class="portada" role="button" tabindex="0"
+             aria-label="Abrir pergamino">
+
+          <div class="titulo-sello">
+            Un mensaje sellado
+          </div>
+
+          <div class="sello" aria-hidden="true"></div>
+
+          <div class="instruccion">
+            Haz clic sobre el sello para abrirlo
+          </div>
+
+        </div>
+
+        <!-- Mensaje -->
+        <div class="contenido">
+
+          <div class="ornamento">✦ ❧ ✦</div>
+
+          <h1>Para mi mejor amigo</h1>
+
+          <p>
+            Aunque no compartimos el mismo salon de clases y nuestros dias vayan por caminos diferentes,
+            al final del dia siempre encuentro en ti a mi mejor compañero. Ya sea para charlar un rato o caminar,
+            siempre seras la amistad mas fiel que he tenido y espero que sigamos siendo amigos por mucho tiempo.
+          </p>
+
+          <p>
+            Quiero tomarme un momento para agradecerte por estar siempre para mi en las buenas y malas.
+            Sabes que siempre contaras con i apoyo para lo que sea,
+            incluso matar a alguien jsjsjs.
+          </p>
+
+          <p>
+            Espero que sigamos coleccionando grandes anecdotas, apoyandonos en cualquier reto y celebrando
+            cada victoria juntos.
+          </p>
+
+          <div class="ornamento">⚔ ❧ ⚜ ❧ ⚔</div>
+
+          <div class="firma">
+            Con cariño,<br>
+            <strong>tu amigo fiel.</strong>
+          </div>
+
+          <button id="cerrar" class="boton">
+            ⚒ &nbsp; Sellar de nuevo
+          </button>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+  <script>
+    const pergamino = document.getElementById("pergamino");
+    const portada = document.getElementById("portada");
+    const botonCerrar = document.getElementById("cerrar");
+
+    function crearParticulas() {
+      for (let i = 0; i < 8; i++) {
+        const particula = document.createElement("div");
+        particula.className = "particula";
+
+        particula.style.left = Math.random() * 100 + "vw";
+        particula.style.top = (50 + Math.random() * 40) + "vh";
+        particula.style.animationDelay = Math.random() * .8 + "s";
+
+        document.body.appendChild(particula);
+
+        setTimeout(() => {
+          particula.remove();
+        }, 5500);
+      }
+    }
+
+    function abrirPergamino() {
+      pergamino.classList.remove("cerrado");
+      pergamino.classList.add("abierto");
+
+      portada.classList.add("oculta");
+
+      crearParticulas();
+    }
+
+    function cerrarPergamino() {
+      pergamino.classList.remove("abierto");
+      pergamino.classList.add("cerrado");
+
+      portada.classList.remove("oculta");
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    }
+
+    portada.addEventListener("click", abrirPergamino);
+
+    portada.addEventListener("keydown", (evento) => {
+      if (evento.key === "Enter" || evento.key === " ") {
+        evento.preventDefault();
+        abrirPergamino();
+      }
+    });
+
+    botonCerrar.addEventListener("click", (evento) => {
+      evento.stopPropagation();
+      cerrarPergamino();
+    });
+  </script>
+
+</body>
+</html>
